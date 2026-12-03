@@ -14,8 +14,8 @@ overwrites your settings; new settings are added to the file by the plugin itsel
 | Key | Default | What it does |
 |---|---|---|
 | `ConfigVersion` | `3` | settings version (the plugin changes it itself) |
-| `ImageUrls` | `gamepoint_banner_v2.svg` | images; several — they rotate |
-| `ImageWidth` / `ImageHeight` | `600` / `150` | **1.2.0:** the size on the screen |
+| `ImageUrls` | `gamepoint_banner_v4_frost.svg` (1.3.0) | images; several — they rotate |
+| `ImageWidth` / `ImageHeight` | `800` / `200` (1.3.0; 600 / 150 in 1.2.0) | **1.2.0:** the size on the screen |
 | `HtmlTemplate` | `<img src='{url}' width='{width}' height='{height}'>` | the HTML; `{url}`, `{width}`, `{height}` are replaced |
 | `ShowToDead` | `true` | show to dead players |
 | `ShowToSpectators` | `true` | show to spectators |
@@ -28,9 +28,10 @@ overwrites your settings; new settings are added to the file by the plugin itsel
 - CS2 draws only simple SVG: paths with `M` / `L` / `C` / `Z`, plain fills. Quadratic curves (`Q`), gradients and
   filters are lost (letters with curves and the backing disappeared in 1.1.0's banner).
 - CS2 caches an image by its link: a changed picture needs a **new file name** (`…_v2`, `…_v3`), never the old one.
-- Images live in https://github.com/Aimus-uz/gamepoint-assets: `gamepoint_banner_v2.svg` (600×150, CS2-safe) and
-  `gamepoint_banner_v2.png` (the same banner, 1200×300, transparent — shown at 600×150 if the SVG looks bad).
-- The update changes only the old defaults (`banner_test_v5.png`, `<img src='{url}'>`); your own link and template stay.
+- Images live in https://github.com/Aimus-uz/gamepoint-assets: `gamepoint_banner_v4_frost.svg` (1.3.0 default,
+  600×150, CS2-safe), `gamepoint_banner_v2.svg` / `gamepoint_banner_v2.png` (1.2.0).
+- The update changes only the old defaults (`banner_test_v5.png`, `<img src='{url}'>`); your own link, size and
+  template stay (also the 1.2.0 lines with v2.svg and 600×150).
 
 ## GP_Check (check for cheats), since 1.1.0
 

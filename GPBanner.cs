@@ -13,27 +13,28 @@ public class GPBannerConfig : BasePluginConfig
     // 2 (1.1.0): nothing changed in place — RespectGpCheck (true) is added to the file by ConfigFill.AddMissing
     // 3 (1.2.0): the OLD DEFAULTS only (the owner's own values stay): ImageUrls [banner_test_v5.png] -> [gamepoint_banner_v2.svg],
     //            HtmlTemplate "<img src='{url}'>" -> with width/height; ImageWidth / ImageHeight are added by AddMissing
+    // 1.3.0: no new step. The defaults are now gamepoint_banner_v4_frost.svg and 800x200, but a version-3 file keeps
+    //        whatever it has (v2.svg and 600x150 were lines the owner pasted himself — his values now)
     public const int CurrentVersion = 3;
 
     public const string OldDefaultUrl = "https://raw.githubusercontent.com/Aimus-uz/gamepoint-assets/main/banner_test_v5.png";
-    public const string DefaultUrl = "https://raw.githubusercontent.com/Aimus-uz/gamepoint-assets/main/gamepoint_banner_v2.svg";
+    public const string DefaultUrl = "https://raw.githubusercontent.com/Aimus-uz/gamepoint-assets/main/gamepoint_banner_v4_frost.svg";
     public const string OldDefaultTemplate = "<img src='{url}'>";
     public const string DefaultTemplate = "<img src='{url}' width='{width}' height='{height}'>";
 
     [JsonPropertyName("ConfigVersion")]
     public override int Version { get; set; } = CurrentVersion;
 
-    // A new picture = a NEW file name (CS2 caches images by link). PNG works too, e.g. gamepoint_banner_v2.png (1200x300,
-    // shown at ImageWidth x ImageHeight)
+    // A new picture = a NEW file name (CS2 caches images by link). PNG works too (shown at ImageWidth x ImageHeight)
     [JsonPropertyName("ImageUrls")]
     public List<string> ImageUrls { get; set; } = new() { DefaultUrl };
 
-    // The size on the screen (the SVG is 600x150; a 1200x300 PNG is shown at this size too)
+    // The size on the screen (the 600x150 SVG / a 1200x300 PNG are scaled to it)
     [JsonPropertyName("ImageWidth")]
-    public int ImageWidth { get; set; } = 600;
+    public int ImageWidth { get; set; } = 800;
 
     [JsonPropertyName("ImageHeight")]
-    public int ImageHeight { get; set; } = 150;
+    public int ImageHeight { get; set; } = 200;
 
     // {url}, {width}, {height} are replaced with the link and the size above
     [JsonPropertyName("HtmlTemplate")]
@@ -67,8 +68,8 @@ public class GPBannerConfig : BasePluginConfig
         config.ImageUrls ??= new() { DefaultUrl };
         if (string.IsNullOrWhiteSpace(config.HtmlTemplate)) config.HtmlTemplate = DefaultTemplate;
         // Bad sizes: corrected in memory only
-        if (config.ImageWidth <= 0) config.ImageWidth = 600;
-        if (config.ImageHeight <= 0) config.ImageHeight = 150;
+        if (config.ImageWidth <= 0) config.ImageWidth = 800;
+        if (config.ImageHeight <= 0) config.ImageHeight = 200;
 
         int oldVersion = config.Version;
         bool newUrl = false, newTemplate = false;
@@ -90,7 +91,7 @@ public class GPBannerConfig : BasePluginConfig
         ConfigFill.AddMissing(configPath, config, log);
         if (newUrl) ConfigFill.SetKey(configPath, "ImageUrls", config.ImageUrls, log);
         if (newTemplate) ConfigFill.SetKey(configPath, "HtmlTemplate", config.HtmlTemplate, log);
-        if (newUrl || newTemplate) log($"config: old defaults changed:{(newUrl ? " ImageUrls -> gamepoint_banner_v2.svg" : "")}{(newTemplate ? " HtmlTemplate -> with {width}/{height}" : "")}");
+        if (newUrl || newTemplate) log($"config: old defaults changed:{(newUrl ? " ImageUrls -> gamepoint_banner_v4_frost.svg" : "")}{(newTemplate ? " HtmlTemplate -> with {width}/{height}" : "")}");
         if (oldVersion < CurrentVersion) ConfigFill.SetKey(configPath, "ConfigVersion", CurrentVersion, log);
     }
 }
@@ -98,7 +99,7 @@ public class GPBannerConfig : BasePluginConfig
 public class GPBanner : BasePlugin, IPluginConfig<GPBannerConfig>
 {
     public override string ModuleName => "GPBanner";
-    public override string ModuleVersion => "1.2.0";
+    public override string ModuleVersion => "1.3.0";
     public override string ModuleAuthor => "GAMEPOINT";
     public override string ModuleDescription => "Banner for dead players and spectators";
 

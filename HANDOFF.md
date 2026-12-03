@@ -2,6 +2,21 @@
 
 New entries on top.
 
+## 1.3.0 (2026-12-03): banner v4 frost, 800×200
+
+**Done.**
+- gamepoint-assets: `gamepoint_banner_v4_frost.svg` (owner's file from `Downloads\new banner`, not `C:\Projects\research`
+  as named; 600×150, only M/L/C/Z + rect/ellipse, no gradients/filters). **`gamepoint_banner_v4_frost.png` was not
+  found anywhere** (disk C:, D:, the repo) — not added, not drawn (the owner said not to redraw); its raw link is 404
+  until the owner gives the file.
+- Defaults: `ImageUrls` → `gamepoint_banner_v4_frost.svg`, `ImageWidth` / `ImageHeight` → 800 / 200. No new config
+  step (ConfigVersion stays 3): a version-3 file keeps everything (the 1.2.0 lines v2.svg / 600×150 were pasted by the
+  owner — his values). Old version-1/2 files with the old defaults now go straight to v4_frost (the 1.2.0 step uses
+  `DefaultUrl`), missing sizes are added as 800×200. Checked with a throwaway console run (3 cases).
+
+**Check in game:** with the config lines for v4_frost (link, 800, 200) the banner is 800×200, frosted backing, letters
+with curves. **Not checked** in game. Rollback: `v1.2.0` or the old lines in the config.
+
 ## 1.2.0 (2026-12-03): CS2-safe banner, size in the config
 
 **Done.**
