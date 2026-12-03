@@ -11,20 +11,33 @@ public class GPBannerConfig : BasePluginConfig
 {
     // 1 (1.0.x): the first version.
     // 2 (1.1.0): nothing changed in place — RespectGpCheck (true) is added to the file by ConfigFill.AddMissing
-    public const int CurrentVersion = 2;
+    // 3 (1.2.0): the OLD DEFAULTS only (the owner's own values stay): ImageUrls [banner_test_v5.png] -> [gamepoint_banner_v2.svg],
+    //            HtmlTemplate "<img src='{url}'>" -> with width/height; ImageWidth / ImageHeight are added by AddMissing
+    public const int CurrentVersion = 3;
+
+    public const string OldDefaultUrl = "https://raw.githubusercontent.com/Aimus-uz/gamepoint-assets/main/banner_test_v5.png";
+    public const string DefaultUrl = "https://raw.githubusercontent.com/Aimus-uz/gamepoint-assets/main/gamepoint_banner_v2.svg";
+    public const string OldDefaultTemplate = "<img src='{url}'>";
+    public const string DefaultTemplate = "<img src='{url}' width='{width}' height='{height}'>";
 
     [JsonPropertyName("ConfigVersion")]
     public override int Version { get; set; } = CurrentVersion;
 
+    // A new picture = a NEW file name (CS2 caches images by link). PNG works too, e.g. gamepoint_banner_v2.png (1200x300,
+    // shown at ImageWidth x ImageHeight)
     [JsonPropertyName("ImageUrls")]
-    public List<string> ImageUrls { get; set; } = new()
-    {
-        "https://raw.githubusercontent.com/Aimus-uz/gamepoint-assets/main/banner_test_v5.png"
-    };
+    public List<string> ImageUrls { get; set; } = new() { DefaultUrl };
 
-    // {url} is replaced with the image link. Try width/height here to make it bigger.
+    // The size on the screen (the SVG is 600x150; a 1200x300 PNG is shown at this size too)
+    [JsonPropertyName("ImageWidth")]
+    public int ImageWidth { get; set; } = 600;
+
+    [JsonPropertyName("ImageHeight")]
+    public int ImageHeight { get; set; } = 150;
+
+    // {url}, {width}, {height} are replaced with the link and the size above
     [JsonPropertyName("HtmlTemplate")]
-    public string HtmlTemplate { get; set; } = "<img src='{url}'>";
+    public string HtmlTemplate { get; set; } = DefaultTemplate;
 
     [JsonPropertyName("ShowToDead")]
     public bool ShowToDead { get; set; } = true;
@@ -51,9 +64,33 @@ public class GPBannerConfig : BasePluginConfig
     // and the new ConfigVersion. Only the file, no engine
     public static void Upgrade(GPBannerConfig config, string? configPath, Action<string> log)
     {
+        config.ImageUrls ??= new() { DefaultUrl };
+        if (string.IsNullOrWhiteSpace(config.HtmlTemplate)) config.HtmlTemplate = DefaultTemplate;
+        // Bad sizes: corrected in memory only
+        if (config.ImageWidth <= 0) config.ImageWidth = 600;
+        if (config.ImageHeight <= 0) config.ImageHeight = 150;
+
         int oldVersion = config.Version;
+        bool newUrl = false, newTemplate = false;
+        if (oldVersion < 3)
+        {
+            // Only values still equal to the old defaults are changed
+            if (config.ImageUrls.Count == 1 && config.ImageUrls[0].Trim() == OldDefaultUrl)
+            {
+                config.ImageUrls = new() { DefaultUrl };
+                newUrl = true;
+            }
+            if (config.HtmlTemplate.Trim() == OldDefaultTemplate)
+            {
+                config.HtmlTemplate = DefaultTemplate;
+                newTemplate = true;
+            }
+        }
         if (oldVersion < CurrentVersion) config.Version = CurrentVersion;
         ConfigFill.AddMissing(configPath, config, log);
+        if (newUrl) ConfigFill.SetKey(configPath, "ImageUrls", config.ImageUrls, log);
+        if (newTemplate) ConfigFill.SetKey(configPath, "HtmlTemplate", config.HtmlTemplate, log);
+        if (newUrl || newTemplate) log($"config: old defaults changed:{(newUrl ? " ImageUrls -> gamepoint_banner_v2.svg" : "")}{(newTemplate ? " HtmlTemplate -> with {width}/{height}" : "")}");
         if (oldVersion < CurrentVersion) ConfigFill.SetKey(configPath, "ConfigVersion", CurrentVersion, log);
     }
 }
@@ -61,7 +98,7 @@ public class GPBannerConfig : BasePluginConfig
 public class GPBanner : BasePlugin, IPluginConfig<GPBannerConfig>
 {
     public override string ModuleName => "GPBanner";
-    public override string ModuleVersion => "1.1.0";
+    public override string ModuleVersion => "1.2.0";
     public override string ModuleAuthor => "GAMEPOINT";
     public override string ModuleDescription => "Banner for dead players and spectators";
 
@@ -189,7 +226,10 @@ public class GPBanner : BasePlugin, IPluginConfig<GPBannerConfig>
 
         int rotate = Math.Max(1, Config.RotateSeconds);
         int index = (int)(now / rotate) % Config.ImageUrls.Count;
-        _html = Config.HtmlTemplate.Replace("{url}", Config.ImageUrls[index]);
+        _html = Config.HtmlTemplate
+            .Replace("{url}", Config.ImageUrls[index])
+            .Replace("{width}", Config.ImageWidth.ToString())
+            .Replace("{height}", Config.ImageHeight.ToString());
 
         foreach (var p in Utilities.GetPlayers())
         {
