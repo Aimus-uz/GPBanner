@@ -13,14 +13,24 @@ overwrites your settings; new settings are added to the file by the plugin itsel
 
 | Key | Default | What it does |
 |---|---|---|
-| `ConfigVersion` | `2` | settings version (the plugin changes it itself) |
-| `ImageUrls` | one image | images; several — they rotate |
-| `HtmlTemplate` | `<img src='{url}'>` | the HTML; `{url}` is replaced with the image link |
+| `ConfigVersion` | `3` | settings version (the plugin changes it itself) |
+| `ImageUrls` | `gamepoint_banner_v2.svg` | images; several — they rotate |
+| `ImageWidth` / `ImageHeight` | `600` / `150` | **1.2.0:** the size on the screen |
+| `HtmlTemplate` | `<img src='{url}' width='{width}' height='{height}'>` | the HTML; `{url}`, `{width}`, `{height}` are replaced |
 | `ShowToDead` | `true` | show to dead players |
 | `ShowToSpectators` | `true` | show to spectators |
 | `RotateSeconds` | `15` | with several images: switch every N seconds |
 | `PauseAfterRoundStart` | `8` | seconds without the banner after the round start |
 | `RespectGpCheck` | `true` | **1.1.0:** no banner for players on a GP_Check check (below); `false` — as in 1.0.x |
+
+### Images for CS2 (1.2.0)
+
+- CS2 draws only simple SVG: paths with `M` / `L` / `C` / `Z`, plain fills. Quadratic curves (`Q`), gradients and
+  filters are lost (letters with curves and the backing disappeared in 1.1.0's banner).
+- CS2 caches an image by its link: a changed picture needs a **new file name** (`…_v2`, `…_v3`), never the old one.
+- Images live in https://github.com/Aimus-uz/gamepoint-assets: `gamepoint_banner_v2.svg` (600×150, CS2-safe) and
+  `gamepoint_banner_v2.png` (the same banner, 1200×300, transparent — shown at 600×150 if the SVG looks bad).
+- The update changes only the old defaults (`banner_test_v5.png`, `<img src='{url}'>`); your own link and template stay.
 
 ## GP_Check (check for cheats), since 1.1.0
 
